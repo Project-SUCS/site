@@ -1,43 +1,91 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project-SUCS</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      background: #000;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
     body {
-      background-color: #0d0d0d;
-      color: #00ff00;
-      font-family: 'Courier New', monospace;
-      line-height: 1.6;
+      background: #000;
+      color: #cccccc;
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, "Courier New", monospace;
+      font-size: 15px;
+      line-height: 1.5;
+      padding: 12px 16px;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
     }
-    .container { max-width: 900px; margin: 0 auto; padding: 20px; }
-    .console-output {
-      background-color: #000;
-      padding: 20px;
-      min-height: 400px;
-      margin-bottom: 20px;
+
+    #term {
+      min-height: calc(100vh - 24px);
+      min-height: calc(100dvh - 24px);
     }
-    .output-line { margin-bottom: 8px; word-wrap: break-word; white-space: pre-wrap; }
-    .link { color: #00ffff; text-decoration: none; cursor: pointer; border-bottom: 1px dashed #00ffff; }
-    .link:hover { background-color: #003333; }
-    .command-input { display: flex; align-items: center; }
-    .prompt { color: #00ff00; margin-right: 10px; font-weight: bold; }
+
+    .output-line {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .ps1 {
+      color: #8ae234;
+      font-weight: bold;
+      white-space: pre;
+    }
+    .ps1 .path { color: #729fcf; }
+
+    .err { color: #ef6b6b; }
+
+    .link {
+      color: #5fd7ff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .link:hover { background: #0b3a46; }
+
+    .prompt-line {
+      display: flex;
+      align-items: baseline;
+    }
+
     #cmd-input {
-      flex: 1; background: transparent; border: none; color: #00ff00;
-      font-family: 'Courier New', monospace; font-size: 1rem; outline: none;
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      border-radius: 0;
+      color: #cccccc;
+      font: inherit;
+      caret-color: #8ae234;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    ::selection { background: #3465a4; color: #fff; }
+
+    @media (max-width: 600px) {
+      body { font-size: 14px; padding: 10px; }
+      /* iOS Safari zooms the page when an input with font-size < 16px is focused,
+         which shifts the layout and pushes the prompt off screen. */
+      #cmd-input { font-size: 16px; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="console-output" id="output"></div>
-    <form id="cmd-form" class="command-input">
-      <span class="prompt">$</span>
-      <input type="text" id="cmd-input" placeholder="Enter the command..." autofocus autocomplete="off">
+  <div id="term">
+    <div id="output"></div>
+    <form id="cmd-form" class="prompt-line">
+      <span class="ps1"><span class="user">visitor@sucs</span>:<span class="path">~</span>$&nbsp;</span>
+      <input type="text" id="cmd-input" autofocus autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Command input">
     </form>
   </div>
 
@@ -49,9 +97,10 @@
           "    help - Show this list\n" +
           "    clear - Clear the console\n" +
           "    about - Project information\n" +
-          "    github - Author's contacts\n" +
+          "    org - Organization's contacts\n" +
           "    version - Project version\n" +
-          "    project status - Project parts status"
+          "    project status - Project parts status\n" +
+          "    project repo - Repository links"
       },
       {
         command: "clear",
@@ -62,10 +111,23 @@
         output: "Project-SUCS, meaning Super User Can Still, is an ambitious initiative intended for reimagining Android. It comprises SUCS-AOSP, Core SUC, ET-L, and many others!"
       },
       {
-        command: "github",
-        output: "GitHub: GitHub",
+        command: "org",
+        output: "Organization's contacts:\n" +
+          "    GitHub\n" +
+          "    Reddit",
         links: [
-          { label: "GitHub", url: "https://github.com/Project-SUCS" }
+          { label: "GitHub", url: "https://github.com/Project-SUCS" },
+          { label: "Reddit", url: "https://www.reddit.com/r/ProjectSUCS/" }
+        ]
+      },
+      {
+        command: "project repo",
+        output: "Repositories:\n" +
+          "    Project-SUCS/get-dictionary-for-keyboard\n" +
+          "    Project-SUCS/dictionary-for-keyboard",
+        links: [
+          { label: "Project-SUCS/get-dictionary-for-keyboard", url: "https://github.com/Project-SUCS/get-dictionary-for-keyboard" },
+          { label: "Project-SUCS/dictionary-for-keyboard", url: "https://github.com/Project-SUCS/dictionary-for-keyboard" }
         ]
       },
       {
@@ -78,7 +140,9 @@
           "    SUCS-AOSP: I finally have a new disc :)\n" +
           "    Core SUC: Impossible without SUCS-AOSP :(\n" +
           "    ET-L: In the process ॰‿॰\n" +
-          "    SUCS_Keyboard: It works, but not all the functionality. I'll finish it and give it to you."
+          "    SUCS_Keyboard: It works, but not all the functionality. I'll finish it and give it to you.\n" +
+          "        Dictionary generator: get-dictionary-for-keyboard. Tested, works fine. Latest version is in the repo.\n" +
+          "        Dictionaries: dictionary-for-keyboard. Available for download now, see 'repo'."
       }
     ];
 
@@ -86,69 +150,92 @@
     const cmdInput = document.getElementById('cmd-input');
     const cmdForm = document.getElementById('cmd-form');
 
-    function escapeRegex(string) {
-      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    function createPrompt() {
+      const span = document.createElement('span');
+      span.className = 'ps1';
+      span.innerHTML = '<span class="user">visitor@sucs</span>:<span class="path">~</span>$ ';
+      return span;
     }
 
-    function parseLinks(text, links) {
-      if (!links || links.length === 0) return text;
-      let result = text.replace(/\n/g, '<br>');
-      links.forEach(link => {
-        const regex = new RegExp('(' + escapeRegex(link.label) + ')', 'g');
-        result = result.replace(
-          regex,
-          '<a href="' + link.url + '" class="link" target="_blank">' + link.label + '</a>'
-        );
-      });
-      return result;
+    // Builds line content as DOM nodes, so text is never parsed as HTML.
+    // Link labels must appear in the text in the same order as the links array.
+    function buildContent(text, links) {
+      const frag = document.createDocumentFragment();
+      let rest = text;
+      if (links) {
+        links.forEach(link => {
+          const i = rest.indexOf(link.label);
+          if (i === -1) return;
+          frag.append(rest.slice(0, i));
+          const a = document.createElement('a');
+          a.href = link.url;
+          a.textContent = link.label;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'link';
+          frag.append(a);
+          rest = rest.slice(i + link.label.length);
+        });
+      }
+      frag.append(rest);
+      return frag;
     }
 
-    function printLine(text, links) {
+    function printLine(text, options = {}) {
       const line = document.createElement('div');
       line.className = 'output-line';
-      if (links && links.length > 0) {
-        line.innerHTML = parseLinks(text, links);
-      } else {
-        line.textContent = text;
-      }
+      if (options.cls) line.classList.add(options.cls);
+      if (options.prompt) line.appendChild(createPrompt());
+      line.appendChild(buildContent(text, options.links));
       outputDiv.appendChild(line);
-      // Прокрутка всей страницы вниз, чтобы поле ввода всегда было видно
-      window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    // Scroll to the real bottom of the document (not 100vh-based sizes)
+    function scrollToBottom() {
+      const y = document.documentElement.scrollHeight;
+      window.scrollTo(0, y);
     }
 
     function init() {
       printLine("Type 'help' for the list of commands");
       printLine("");
+      scrollToBottom();
     }
 
-    cmdForm.addEventListener('submit', function(e) {
-      e.preventDefault(); // Предотвращает перезагрузку страницы при нажатии Enter
-      const raw = cmdInput.value.trim().replace(/\s+/g, ' ').toLowerCase();
+    cmdForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const typed = cmdInput.value;
+      const key = typed.trim().replace(/\s+/g, ' ').toLowerCase();
 
-      if (raw) {
-        printLine("$ " + cmdInput.value);
+      // Echo the command with its prompt, like a real terminal
+      printLine(typed, { prompt: true });
+      cmdInput.value = "";
 
-        const command = commandDatabase.find(c => c.command === raw);
+      if (key) {
+        const command = commandDatabase.find(c => c.command === key);
 
         if (command) {
           if (command.output === "CLEAR") {
             outputDiv.innerHTML = "";
           } else {
-            printLine(command.output, command.links);
+            printLine(command.output, { links: command.links });
           }
         } else {
-          printLine("Command '" + cmdInput.value + "' not found. Enter 'help' for the list of commands.");
+          printLine("Command '" + typed.trim() + "' not found. Enter 'help' for the list of commands.", { cls: 'err' });
         }
       }
 
-      cmdInput.value = "";
+      scrollToBottom();
     });
 
-    // Фокус на поле ввода при клике на экран (игнорируя ссылки)
-    document.body.addEventListener('click', function(e) {
-      if (e.target.tagName !== 'A') {
-        cmdInput.focus();
-      }
+    // When the mobile keyboard opens, keep the prompt visible
+    cmdInput.addEventListener('focus', function () {
+      setTimeout(scrollToBottom, 300);
+    });
+
+    // Keep focus on the input when clicking anywhere except links
+    document.body.addEventListener('click', function (e) {
+      if (e.target.tagName !== 'A') cmdInput.focus();
     });
 
     init();
