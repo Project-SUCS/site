@@ -90,6 +90,11 @@
   </div>
 
   <script>
+    // New sponsors are added as one line each, in the order they should appear.
+    const sponsors = [
+      { name: "DDimka-Studio", service: "Ko-Fi", url: "https://ko-fi.com/ddimka" }
+    ];
+
     const commandDatabase = [
       {
         command: "help",
@@ -98,6 +103,7 @@
           "    clear - Clear the console\n" +
           "    about - Project information\n" +
           "    org - Organization's contacts\n" +
+          "    sponsor - Support the project\n" +
           "    version - Project version\n" +
           "    project status - Project parts status\n" +
           "    project repo - Repository links"
@@ -119,6 +125,10 @@
           { label: "GitHub", url: "https://github.com/Project-SUCS" },
           { label: "Reddit", url: "https://www.reddit.com/r/ProjectSUCS/" }
         ]
+      },
+      {
+        command: "sponsor",
+        render: printSponsors
       },
       {
         command: "project repo",
@@ -190,6 +200,25 @@
       outputDiv.appendChild(line);
     }
 
+    // Each sponsor gets its own line; the service is linked directly,
+    // so the link never depends on finding text in the line.
+    function printSponsors() {
+      printLine("Sponsors:");
+      sponsors.forEach(sponsor => {
+        const line = document.createElement('div');
+        line.className = 'output-line';
+        line.append("    " + sponsor.name + ": ");
+        const a = document.createElement('a');
+        a.href = sponsor.url;
+        a.textContent = sponsor.service;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'link';
+        line.append(a);
+        outputDiv.appendChild(line);
+      });
+    }
+
     // Scroll to the real bottom of the document (not 100vh-based sizes)
     function scrollToBottom() {
       const y = document.documentElement.scrollHeight;
@@ -215,7 +244,9 @@
         const command = commandDatabase.find(c => c.command === key);
 
         if (command) {
-          if (command.output === "CLEAR") {
+          if (command.render) {
+            command.render();
+          } else if (command.output === "CLEAR") {
             outputDiv.innerHTML = "";
           } else {
             printLine(command.output, { links: command.links });
