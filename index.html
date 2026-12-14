@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project-SUCS</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -90,7 +91,7 @@
   </div>
 
   <script>
-    // New sponsors are added as one line each, in the order they should appear.
+    // To add a sponsor, append an object to this array. They are shown in the order listed.
     const sponsors = [
       { name: "DDimka-Studio", service: "Ko-Fi", url: "https://ko-fi.com/ddimka" }
     ];
@@ -110,7 +111,7 @@
       },
       {
         command: "clear",
-        output: "CLEAR"
+        action: "clear"
       },
       {
         command: "about",
@@ -159,7 +160,7 @@
           "        In daily use by the author, replacing Gboard.\n" +
           "        Planned: a passwords button in the toolbar. Pick an entry, then its username or password is inserted by hand. Bank details will be stored in the same vault and given on request.\n" +
           "        Clipboard: images are not stored yet, planned. A clearer clipboard setup is planned too: how long items are kept, and separate options for text and other content.\n" +
-          "        Password manager: In progress, the last part before the full handover. Passwords can be stored, but only in the app, and it still has rough edges. The password generator works. Biometric unlock is not working yet. CSV export and import are planned\n" +
+          "        Password manager: In progress, the last part before the full handover. Passwords can be stored, but only in the app, and it still has rough edges. The password generator works. Biometric unlock is not working yet. CSV export and import are planned.\n" +
           "        Dictionary generator: get-dictionary-for-keyboard. Tested, works fine. Latest version is in the repo.\n" +
           "        Dictionaries: dictionary-for-keyboard. Available for download now, see 'repo'."
       }
@@ -255,7 +256,7 @@
         if (command) {
           if (command.render) {
             command.render();
-          } else if (command.output === "CLEAR") {
+          } else if (command.action === "clear") {
             outputDiv.innerHTML = "";
           } else {
             printLine(command.output, { links: command.links });
